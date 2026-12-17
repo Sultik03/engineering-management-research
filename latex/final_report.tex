@@ -1,0 +1,625 @@
+% !TeX program = xelatex
+% !BIB program = biber
+% Compile with latexmk -xelatex final_report.tex
+\documentclass[12pt,a4paper]{article}
+
+% Replace the bracketed information before submission.
+\newcommand{\studentname}{[Student Name]}
+\newcommand{\studentid}{[Student ID]}
+\newcommand{\affiliation}{[Department, University]}
+\newcommand{\coursenumber}{[Course Number]}
+\newcommand{\instructor}{[Instructor Name]}
+\newcommand{\submissiondate}{[Submission Date]}
+
+\usepackage[american]{babel}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension = .otf,
+  UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic,
+  Ligatures = TeX
+]
+\usepackage[margin=1in,headheight=16pt,headsep=20pt]{geometry}
+\usepackage{setspace,fancyhdr,titlesec,needspace}
+\usepackage{booktabs,tabularx,array,ragged2e,caption}
+\usepackage{csquotes,etoolbox}
+\usepackage[backend=biber,style=apa,sortcites=true]{biblatex}
+\DeclareLanguageMapping{american}{american-apa}
+\addbibresource{references.bib}
+% These papers appeared in named proceedings with a publisher and page range.
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    \map{\step[typesource=inproceedings,typetarget=inbook]}
+  }
+}
+% Keep ACM article numbers alongside the page range within each paper.
+\DeclareFieldFormat[inbook]{pages}{%
+  \iffieldundef{eid}{}{Article~\thefield{eid}\addcomma\space}%
+  \mkpageprefix[bookpagination]{#1}}
+\usepackage{xurl}
+\usepackage{xcolor}
+\definecolor{linkink}{HTML}{183E59}
+\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,
+            urlcolor=linkink,bookmarksnumbered=true]{hyperref}
+\hypersetup{
+  pdftitle={Managing Generative AI Adoption in Software Engineering: Effects on Developer Productivity, Code Quality, and Project Performance},
+  pdfsubject={Engineering Management Final Research Report},
+  pdfkeywords={generative AI, software engineering, developer productivity, code quality, software delivery}
+}
+\urlstyle{same}
+
+% Student paper layout with numbered headings.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\titleformat{\section}{\normalfont\normalsize\bfseries\centering}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{.65em}{}
+\titlespacing{\section}{0pt}{10pt}{3pt}
+\titlespacing{\subsection}{0pt}{8pt}{2pt}
+\setlength{\parindent}{.5in}
+\renewcommand{\floatpagefraction}{.78}
+\setlength{\parskip}{0pt}
+\setlength{\bibhang}{.5in}
+\setlength{\bibitemsep}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+% Number, italic title, editable cells and optional note stay together.
+\captionsetup[table]{position=above,labelfont=bf,textfont=it,
+  labelsep=newline,justification=raggedright,singlelinecheck=false,
+  font={normalsize,stretch=1.35},skip=7pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\tablenote}[1]{\par\vspace{5pt}\noindent\textit{Note.} #1\par}
+\newenvironment{researchtable}[2]{%
+  \begin{table}[!htb]
+  \singlespacing\raggedright
+  \caption{#1}\label{tab:#2}
+  \small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+}{\end{table}}
+
+\begin{document}
+\doublespacing
+\raggedright
+\setlength{\parindent}{.5in}
+\pdfbookmark[1]{Title Page}{front}
+\begin{center}
+  \vspace*{2.1cm}
+  {\fontsize{16}{20}\selectfont\bfseries
+    Managing Generative AI Adoption in Software Engineering\par}
+  \vspace{5pt}
+  {\large\bfseries
+    Effects on Developer Productivity, Code Quality,\\
+    and Project Performance\par}
+  \vspace{1.1cm}
+  \studentname\par
+  \studentid\par
+  \affiliation\par
+  \coursenumber\quad Engineering Management\par
+  Final Research Report\par
+  \instructor\par
+  \submissiondate\par
+\end{center}
+\clearpage
+\pdfbookmark[1]{Abstract}{abstract}
+\section*{Abstract}
+\noindent
+A coding assistant can shorten a programming task while leaving a team with more work to
+review. This report examines how engineering managers can evaluate generative artificial
+intelligence (AI) coding assistants while protecting code quality and delivery performance. A
+structured narrative review compares 18 empirical sources and draws on 10 supporting works.
+Among developers who completed a standalone programming task, those with AI access took 55.8\%
+less time on average. Experienced maintainers working on issues in familiar repositories took
+19\% longer when allowed to use AI. Across three firms, researchers estimated a 26.08\%
+increase in completed tasks using pull requests as their measure. Repository studies also
+found longer coordination times and persistent increases in complexity in particular settings.
+These estimates concern different work, people, and outcomes. They cannot establish a common
+productivity effect. We propose GATE, a four-stage process for assessing readiness, assigning
+access, tracking outcomes, and deciding whether to expand or withdraw access. Managers should
+expand only where a local comparison shows sustained benefits within agreed quality, learning,
+and stability limits. The proposed process requires empirical validation.
+
+\textit{Keywords:} generative AI, software engineering, developer productivity, code quality,
+software delivery
+
+\clearpage \section{Introduction}
+
+An engineering manager must decide whether to extend access to an AI coding assistant after a
+pilot. Suppose developers say they finish changes sooner, but reviewers spend longer checking
+them. Even if both observations are accurate, the manager still needs to know whether the team
+delivers useful changes sooner and whether those changes hold up in production. Whose time
+does the pilot count, and where does measurement end?
+
+This decision already concerns many teams. In the 2025 DevOps Research and Assessment (DORA)
+survey of nearly 5,000 technology professionals, about 90\% of respondents reported using AI
+at work \parencite{debellis2025}. The question covered AI broadly. That percentage cannot
+establish how many professional developers regularly use a coding assistant, much less how
+often they delegate complete changes to one.
+
+The difference matters for accountability. When an assistant suggests a line of code, a
+developer can evaluate it while working. When an agent proposes changes across several files,
+other people may need to reconstruct its assumptions before approving the work. A license
+decision can therefore change how a team allocates attention, even when its formal review
+process stays the same.
+
+\noindent\textit{Research question.} How should engineering managers evaluate and implement
+generative AI coding assistants to improve development productivity while maintaining code
+quality and software delivery performance?
+
+We address this question by comparing experimental results with observations from software
+repositories and organizational surveys. We then propose a procedure for deciding where to
+pilot an assistant, what to measure, and when the evidence warrants a wider rollout. The
+central criterion is whether a team can deliver comparable work more efficiently while keeping
+the consequences of failure within acceptable limits.
+
+\clearpage \section{Literature Review}
+
+\subsection{What Counts as Productivity}
+
+The SPACE framework distinguishes satisfaction and well-being, performance, activity,
+communication and collaboration, and efficiency and flow \parencite{forsgren2021}. The
+distinction matters when a tool changes several dimensions at once. A developer who accepts
+more suggestions might experience fewer interruptions while writing code and spend longer
+checking assumptions afterward. Counting accepted suggestions captures only one part of that
+experience.
+
+\textcite{ziegler2024} linked usage records to developers’ perceptions of productivity.
+Acceptance of suggestions helped predict how productive people felt. Session analysis helps
+explain why the same indicator can mislead a manager. \textcite{mozannar2024} found that
+programmers sometimes deferred verification until after accepting a suggestion. The acceptance
+event then precedes some of the work needed to decide whether the suggestion belongs in the
+final change.
+
+At the delivery level, \textcite{forsgren2018} examined deployment frequency, lead time for
+changes, change failure rate, and time to restore service. These measures extend observation
+beyond the developer’s editor. They also expose a limitation of counting pull requests. A team
+can split a change into smaller requests, increase its count, and still release the feature on
+the same date.
+
+\subsection{Why Use Varies Across Tasks}
+
+\textcite{barke2023} observed programmers using assistants both to implement a known solution
+and to explore unfamiliar possibilities. The two activities demand different judgments. When a
+developer knows the intended behavior, a test may quickly disqualify a poor suggestion. In
+unfamiliar work, the developer must also learn which assumptions to test. A plausible answer
+may make that second task harder to recognize.
+
+In a survey of 410 developers, respondents valued help with syntax and repetitive typing but
+reported difficulty steering suggestions and getting requirements met \parencite{liang2024}. A
+separate survey of 481 programmers distinguished work on features, tests, bug triage,
+refactoring, and natural-language artifacts \parencite{sergeyuk2025}. Together these studies
+suggest a practical unit for evaluation. A manager can ask which activities benefit from
+assistance within a particular team.
+
+\textcite{russo2024} linked adoption intentions closely to compatibility with existing work
+practices. That finding concerns willingness to use a tool. A well-integrated assistant could
+attract frequent use without improving the reliability of releases. Conversely, an awkward
+interface could conceal a useful capability. An evaluation needs evidence about both uptake
+and the consequences of use to distinguish these explanations.
+
+\subsection{The Management Problem}
+
+Few studies in this review follow the same change from initial implementation through review
+and deployment to its later maintenance. Consequently, evidence about one stage cannot settle
+whether the organization gains overall. The management problem is to connect observations
+across those stages while keeping the comparison fair when the mix of work changes.
+
+\section{Method}
+
+\subsection{Search and Selection}
+
+We conducted a structured narrative review of English-language evidence from January 2021
+through December 16, 2026. The search on December 16 used arXiv and AI-assisted web searches
+for ACM, IEEE, INFORMS, SSRN, and conference records. We also searched official DORA, METR,
+and Stack Overflow publications and examined reference lists in \textcite{fu2025} and
+\textcite{he2026}. An earlier book provided background on delivery measurement.
+
+Searches combined tool names with outcomes. Examples included “GitHub Copilot” with
+“productivity” or “randomized controlled trial,” “AI coding assistant” with “code quality” or
+“security,” and “Cursor” with “difference-in-differences.” Searches for adoption, agent pull
+requests, throughput, and stability extended coverage beyond individual coding tasks.
+Table~\ref{tab:selection} summarizes the criteria for the core set.
+
+\begin{researchtable}{Criteria for Selecting Core Evidence}{selection}
+\begin{tabularx}{\linewidth}{@{}L{.175\linewidth} L{.365\linewidth} Y@{}}
+  \toprule
+  \textbf{Criterion} & \textbf{Include} & \textbf{Exclude} \\
+  \midrule
+  Scope
+    & Empirical work on AI assistance in software development
+    & Opinion and model benchmarks without a relevant work outcome \\
+  \addlinespace[3pt]
+  Outcomes
+    & Productivity, skills, quality, security, delivery, or adoption
+    & Measures unrelated to the research question \\
+  \addlinespace[3pt]
+  Source
+    & Research publications, transparent preprints, or documented industry surveys
+    & Marketing, secondary accounts, or work without an identifiable method \\
+  \addlinespace[3pt]
+  Traceability
+    & English-language primary records with identifiable methods and findings
+    & Claims supported only by secondary estimates \\
+  \bottomrule
+\end{tabularx}
+\end{researchtable}
+
+One team screened the records without independent duplicate screening. The search log records
+18 core sources, 10 supporting works, and nine exclusions. Some exclusions concerned a claim
+or a group of summaries, so these counts cannot reconstruct a flow of unique records. For
+example, the review retained a methodological update from \textcite{becker2026} as context
+while excluding its follow-up estimates because of selection and timing problems.
+
+\subsection{Appraisal and Synthesis}
+
+For each core source, we recorded design, population, tool, outcomes, results, and
+limitations. We distinguished randomized comparisons, quasi-experimental and observational
+project analyses, descriptive studies, and industry reports. A study could contribute several
+outcomes, but we counted each source once under its primary topic. We counted publication
+formats separately.
+
+Table~\ref{tab:profile} shows how publication formats vary by topic. The seven experimental
+sources include a within-person comparison with randomized task and tool order and a
+mixed-methods workplace study. One source combines three field experiments. The security group
+also includes a randomized study. The categories therefore describe sources and their main
+questions. A single trial can inform several management decisions.
+
+\begin{researchtable}{Core Sources by Topic and Publication Format}{profile}
+\begin{tabularx}{\linewidth}{@{}Y C{.165\linewidth} C{.115\linewidth} C{.145\linewidth} C{.085\linewidth}@{}}
+  \toprule
+  \textbf{Primary topic} & \textbf{Journal or conference} & \textbf{Preprint} & \textbf{Industry report} & \textbf{Total} \\
+  \midrule
+  Developer experiments & 4 & 3 & 0 & 7 \\
+  Project analyses & 1 & 2 & 0 & 3 \\
+  Quality and security & 4 & 0 & 0 & 4 \\
+  Delivery performance & 0 & 0 & 2 & 2 \\
+  Adoption & 2 & 0 & 0 & 2 \\
+  \midrule
+  \textbf{Total} & \textbf{11} & \textbf{5} & \textbf{2} & \textbf{18} \\
+  \bottomrule
+\end{tabularx}
+\tablenote{Counts describe the versions cited. The conference category includes one extended
+abstract. Publication format alone does not establish the rigor of peer review.}
+\end{researchtable}
+
+For papers with revisions, we used the corrected third version of \textcite{shen2026} and the
+fourth versions of \textcite{song2024} and \textcite{yeverechyahu2024}, both revised in 2026.
+We compared findings within outcome types. Averaging time savings with increases in output
+would require assumptions about task size, completion, and quality that the studies do not
+establish.
+
+We gave randomized comparisons the most weight for questions about the effect of access. For
+questions about coordination over time, we relied on project records and considered
+alternative explanations for the observed patterns.
+
+\clearpage \section{Results}
+
+\subsection{Time and Completed Work}
+
+Table~\ref{tab:effects} compares six experimental studies of time or output with three
+analyses of open-source projects. Section~\ref{sec:learning} covers the seventh study, which
+examined workplace perceptions. For time measures, a decrease favors assistance. An increase
+in a count means more recorded activity, whose value depends on what the count represents.
+
+\begin{researchtable}{Time and Output in Nine Studies of AI Assistance}{effects}
+\begin{tabularx}{\linewidth}{@{}L{.25\linewidth} L{.305\linewidth} Y@{}}
+  \toprule
+  \textbf{Study} & \textbf{Comparison or setting} & \textbf{Reported result} \\
+  \midrule
+  \textcite{peng2023}
+    & 95 freelancers assigned a web server task
+    & 55.8\% less time among finishers \\
+  \addlinespace[3pt]
+  \textcite{paradis2025}
+    & 96 Google engineers given one task
+    & About 21\% less time after adjustment, with wide uncertainty \\
+  \addlinespace[3pt]
+  \textcite{vaithilingam2022}
+    & 24 participants using both tools
+    & No significant difference in time or success \\
+  \addlinespace[3pt]
+  \textcite{becker2025}
+    & 16 maintainers working on 246 issues
+    & 19\% more time with AI permitted \\
+  \addlinespace[3pt]
+  \textcite{shen2026}
+    & 52 developers learning a library
+    & No significant time saving \\
+  \addlinespace[3pt]
+  \textcite{cui2026}
+    & 4,867 developers at three firms
+    & 26.08\% more completed tasks measured by pull requests \\
+  \addlinespace[3pt]
+  \addlinespace[3pt]
+  \textcite{song2024}
+    & Open-source projects using Copilot
+    & 5.9\% more contributions and 8\% more coordination time \\
+  \addlinespace[3pt]
+  \textcite{yeverechyahu2024}
+    & Python and R package ecosystems
+    & 28\% to 40\% more contributions across specifications \\
+  \addlinespace[3pt]
+  \textcite{he2026}
+    & 806 adopting repositories and matched controls
+    & Three to five times as many lines added in the first month \\
+  \bottomrule
+\end{tabularx}
+\tablenote{The first six rows report experimental comparisons. The last three report project
+analyses. Each estimate refers to the comparison in its own study.}
+\end{researchtable}
+
+In the standalone task, \textcite{peng2023} assigned 95 freelancers to implement a JavaScript
+web server. Among those who completed the task, mean times were 71.17 minutes with Copilot and
+160.89 minutes without it. The estimated reduction had a wide 95\% confidence interval [21\%,
+89\%]. Conditioning on completion limits the inference. If access affects who finishes, the
+two sets of finishers may differ even after random assignment.
+
+\textcite{paradis2025} studied a more complex task with internal tools at Google. The adjusted
+estimate favored assistance, but the authors’ preferred model did not reach statistical
+significance (\textit{p} = .086). Differences in setting and uncertainty make it difficult to
+rank the two tools by the size of their estimates. In a smaller comparison, 19 of 24
+participants preferred Copilot to IntelliSense despite no statistically significant difference
+in time or success \parencite{vaithilingam2022}.
+
+The field experiments at Microsoft, Accenture, and a third large company followed developers
+during ordinary work. \textcite{cui2026} used randomized access to estimate the effect of
+uptake, accounting for differences in actual use. Their pooled estimate had a standard error
+of 10.3 percentage points. Less experienced developers adopted the assistant more often and
+showed larger estimated gains. The variation between firms limits the precision of any
+forecast for a new team.
+
+\subsection{Perceived Performance and Learning} \label{sec:learning}
+
+\textcite{becker2025} randomized permission to use AI across 246 tasks undertaken by 16
+experienced maintainers. Participants forecast a 24\% reduction in time. After the study, they
+estimated a 20\% reduction, even though recorded time increased by 19\%. Because each
+maintainer completed several tasks, the team observed a much wider range of issues than of
+developers.
+
+In a workplace trial and diary study, \textcite{butler2025} found that participants came to
+view the tools as more useful and enjoyable while their trust in generated code remained much
+the same. In the 2025 Stack Overflow survey, 46\% of respondents to the accuracy question
+expressed distrust. On a separate multiple-response item, 66\% reported frustration with
+nearly correct solutions \parencite{stackoverflow2025}. The responses can overlap.
+
+Learning presents another issue. \textcite{shen2026} studied 52 developers learning an
+unfamiliar Python library. The assisted group averaged 4.15 fewer points on a 27-point quiz,
+equivalent to 15.4\% of the available marks (Cohen’s \textit{d} = 0.738, \textit{p} = .010).
+The study found no statistically significant time saving. Its immediate assessment covered
+comprehension, code reading, and debugging. It does not establish how much participants
+retained months later or whether junior employees suffer greater losses than senior
+colleagues.
+
+\subsection{Coordination and Maintainability}
+
+\textcite{yeverechyahu2024} compared open-source ecosystems with different access to Copilot.
+Incremental contributions increased more than contributions adding new functionality. The
+comparison depends on how the Python and R ecosystems would have evolved without the
+difference in tool availability. Language-specific changes in project demand could also
+influence the estimates.
+
+\textcite{song2024} linked usage data to contributions and coordination. Timely merges
+increased overall despite longer coordination. Subtracting the percentage increase in
+coordination time from the percentage increase in contributions would give a meaningless
+estimate of net benefit. One percentage uses time as its denominator and the other uses a
+count. A team needs both the time it spends and the work it accepts to estimate the cost per
+accepted change.
+
+\textcite{he2026} identified 806 repositories adopting Cursor from configuration files and
+compared them with matched projects. The initial increase in lines added dissipated after
+roughly two months. One estimator indicated persistent increases of 30\% in static-analysis
+warnings and 41\% in code complexity. Configuration files imperfectly capture usage, and a
+larger codebase can contain more warnings even if warning density stays constant. Both the
+amount of code to maintain and its quality per unit deserve attention.
+
+\subsection{Security and Review}
+
+\textcite{pearce2022} examined 1,689 programs generated in 89 scenarios chosen for security
+relevance. Roughly 40\% were vulnerable. This experiment exposed risks under deliberately
+challenging conditions. It provides no estimate of the fraction of ordinary production changes
+that will contain a vulnerability.
+
+\textcite{fu2025} identified weaknesses in 200 of 733 AI-generated snippets from GitHub
+projects. Their Table 4 lists 124 of 419 Python snippets and 76 of 314 JavaScript snippets.
+These counts yield 29.6\% and 24.2\%, respectively, to one decimal place. The authors report
+29.5\% for Python. The small discrepancy leaves the interpretation unchanged. Selection of
+identifiable snippets and the use of static analysis limit comparisons with security tests of
+complete programs.
+
+In a randomized study of 47 participants, those with access to an assistant produced less
+secure solutions overall and were more likely to believe their solutions were secure
+\parencite{perry2023}. Confidence alone would therefore have missed a risk that direct
+assessment detected in this setting.
+
+Review records offer a different perspective. Among roughly 33,000 agent-authored pull
+requests, unmerged changes tended to be larger and touch more files. Failed automated checks,
+duplicates, and unwanted features also appeared among reasons for nonintegration
+\parencite{ehsani2026}. \textcite{nachuma2026} found a positive association between reviewer
+engagement and merging. Reviewers may preferentially engage with promising changes, so the
+association alone cannot establish what would happen if managers required more comments.
+
+\subsection{Delivery Performance}
+
+In the 2024 DORA analysis, a 25\% increase in AI adoption was associated with estimated
+reductions of 1.5\% in delivery throughput and 7.2\% in stability. Respondents nevertheless
+reported better documentation and code quality \parencite{debellis2024}. In 2025 the
+association with throughput was positive, while greater adoption was again associated with
+less stable delivery \parencite{debellis2025}.
+
+These surveys describe relationships among respondents in each year. Differences in samples,
+measurement, and organizational practices could contribute to the changed direction. The
+results cannot isolate the effect of a newer model or show that a particular team recovered
+throughput after a year of use.
+
+\section{Discussion}
+
+\subsection{When Faster Coding Helps a Team}
+
+The experimental findings suggest a way to reconcile the different time estimates. The
+standalone task came with a defined target. The maintainers worked in familiar projects where
+existing conventions, design decisions, and review expectations could affect the acceptability
+of a solution. An assistant might save time writing the first version while increasing the
+time needed to bring it into line with the rest of the project.
+
+This explanation is plausible but remains a hypothesis. The studies differ simultaneously in
+developer experience, task type, tools, and date. They do not hold four factors constant while
+varying the fifth. A local pilot can test the explanation more directly by comparing changes
+of similar scope within each work category and asking developers to record time spent
+generating, checking, and revising the solution separately.
+
+A second explanation concerns where the work goes. If an author finishes sooner and the change
+waits longer for review, the next release may arrive no earlier. The team could still benefit
+if the author uses the saved time productively and the reviewer incurs little extra work. A
+useful evaluation therefore measures elapsed time alongside total labor. Shorter queues, fewer
+hours of effort, and more completed work are distinct benefits that a manager should value
+explicitly.
+
+\subsection{Experience and Responsibility}
+
+The larger output gains among less experienced developers in the field experiments raise an
+important question for onboarding. A new employee may finish more assigned work while getting
+fewer opportunities to diagnose errors independently. The learning experiment gives a reason
+to monitor that possibility, although it involved a different population and a different task.
+The two studies cannot establish a trade-off for the same people.
+
+Managers could give new hires access for routine implementation and still ask them to explain
+a design decision or debug a related example unaided. If output rises while independent
+performance falls, the team should examine how developers seek help. Asking for an
+explanation, evaluating an alternative, and delegating an entire task place different demands
+on the learner.
+
+\subsection{Limits of the Review}
+
+The review relied on web discovery and direct arXiv searches. It lacked independent screening,
+complete search exports, and searches through native bibliographic database interfaces.
+English-language selection and the visibility of striking results may have influenced which
+studies entered the review. The design categories describe the evidence but do not constitute
+a formal assessment of bias within each study.
+
+Several authors studied tools developed by their employers. Internal access can improve
+measurement while limiting independent replication. Public repositories also differ from
+private systems in review incentives, contributor turnover, and release practices. Evidence on
+regulated development and long-term skill retention remains limited in this set. Finally,
+concurrent use of several agents complicates time measurement, and developers unwilling to
+work without assistance may decline participation \parencite{becker2026}. Both problems affect
+the interpretation of future trials.
+
+\section{Proposed GATE Framework}
+
+We propose GATE as a management procedure for deciding whether to continue a rollout. Its four
+stages connect readiness, assignment, tracking, and expansion decisions. The procedure has yet
+to be validated. Each organization should set thresholds before examining results.
+
+\subsection{Gauge Readiness}
+
+Start with one activity and a constraint the team wants to relieve. For example, a team might
+want to reduce the time spent preparing regression tests without weakening their ability to
+detect faults. Agree on what qualifies as an accepted test and who will judge its adequacy. A
+test that passes while missing the behavior at issue should receive no credit toward the
+objective.
+
+The DORA AI Capabilities Model highlights clear guidance on permitted use, platform quality,
+and small batches among the organizational conditions that support adoption
+\parencite{abbas2025}. Check that reviewers have time to evaluate generated changes, automated
+checks run reliably, and someone can suspend access if necessary. Resolve gaps that would
+prevent the team from detecting a harmful change before starting the pilot.
+
+\subsection{Assign Through a Controlled Rollout}
+
+Record baseline outcomes over at least one delivery cycle. Where feasible, randomly assign
+comparable teams to immediate or delayed access. Keep the same acceptance criteria in both
+groups. Randomizing teams can reduce the chance that developers share generated solutions
+across conditions, although shared reviewers may still transfer workload between groups.
+
+When random assignment is impractical, stagger access and compare changes against teams still
+waiting. Examine prior trends and record differences in staffing, release schedules, and task
+mix. If teams already followed different trends or an unrelated migration affects only one
+group, treat the comparison as exploratory.
+
+Record access and actual use separately. Analyze teams according to assigned access first,
+including people who seldom use the assistant. This answers the policy question about offering
+access. A comparison of frequent users with nonusers may instead reflect motivation or
+differences in the work they select.
+
+\subsection{Track Balanced Indicators}
+
+Choose one primary outcome before launch. In the testing example, use combined author and
+reviewer hours per accepted test change. Include effort on rejected attempts in the numerator.
+Compare changes of similar scope and report the underlying counts so that a shift toward
+easier work remains visible. Table~\ref{tab:indicators} sets out the accompanying checks.
+
+\begin{researchtable}{Proposed Measures for an AI Coding Pilot}{indicators}
+\begin{tabularx}{\linewidth}{@{}L{.215\linewidth} L{.345\linewidth} Y@{}}
+  \toprule
+  \textbf{Area} & \textbf{Indicator} & \textbf{Interpretation check} \\
+  \midrule
+  Experience and learning
+    & Perceived effort and scores on an unaided follow-up task
+    & Compare like tasks and record prior experience. \\
+  \addlinespace[3pt]
+  Work and review
+    & Hours per accepted change and elapsed time to approval
+    & Separate time spent working from time spent waiting. \\
+  \addlinespace[3pt]
+  Quality and security
+    & Confirmed defects per change and new warnings per thousand lines changed
+    & Keep detection rules fixed and inspect severe findings individually. \\
+  \addlinespace[3pt]
+  Delivery stability
+    & Fraction of deployments requiring remediation and time to recover
+    & Show deployment and failure counts alongside rates. \\
+  \bottomrule
+\end{tabularx}
+\tablenote{The proposed measures adapt the dimensions in \textcite{forsgren2021} and the
+delivery measures in \textcite{forsgren2018}. Teams should define observation periods and
+acceptable limits before assignment.}
+\end{researchtable}
+
+Report uncertainty at the level of assignment. A quiet period with few deployments gives
+little assurance about stability. A quarter may reveal whether early gains persist. Extend
+observation if releases are infrequent or risks are substantial.
+
+\subsection{Expand or Retract by Decision Rules}
+
+\textit{Expand.} Extend access to comparable work when the primary outcome improves by a
+practically meaningful amount across review periods and the evidence supports compliance with
+agreed limits for quality, stability, and learning. Repeat the comparison before extending
+access to substantially different work.
+
+\textit{Adapt.} Hold the scope steady when evidence remains uncertain or a correctable problem
+emerges. For instance, if authors save time but review queues grow, examine change size and
+reviewer load. Try a smaller batch size and repeat the comparison before expanding.
+
+\textit{Pause or retract.} Suspend affected uses when a critical limit is breached, even if
+output improves. Investigate the cause and require a fresh readiness check before restarting.
+Retire the use case if repeated comparisons show no worthwhile benefit. A major model change
+also warrants renewed evaluation because it changes what the pilot tested.
+
+In the regression test pilot, suppose total effort falls but reviewers find that new tests
+repeatedly miss a known fault. The team should pause if this breaches its agreed detection
+requirement.
+
+\section{Conclusion}
+
+Engineering managers should evaluate coding assistants on the work a team can deliver and
+maintain. A shorter programming task can be valuable, but the decision to expand depends on
+whether that saving survives verification, coordination, and release. The evidence supports
+testing that proposition separately for different activities and levels of experience.
+
+GATE makes the decision explicit by linking a local comparison to limits on quality, learning,
+and stability. Its value remains an empirical question. A useful next study would compare
+teams using the procedure with teams following their usual rollout process and follow the same
+changes through later maintenance. That design would help establish whether the additional
+evaluation effort improves decisions enough to justify its cost.
+
+\clearpage
+\pdfbookmark[1]{References}{sources}
+\begingroup
+  \appto{\bibsetup}{\interlinepenalty=10000\relax}
+  \printbibliography[title={References}]
+\endgroup
+\end{document}
