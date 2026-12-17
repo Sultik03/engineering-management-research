@@ -4,7 +4,7 @@
 % BIT lab report template adapted from STIMA by Charlie Li.
 % https://github.com/CharlieLeee/BIT-Report-LaTeX
 % See TEMPLATE-LICENSE. Cover graphics are from the English template.
-% This adaptation uses XeLaTeX, Biber, and APA 7 author–date citations.
+% Compile with XeLaTeX or pdfLaTeX. Both use Biber for APA 7 citations.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \documentclass[12pt,american,openany,a4paper]{book}
 
@@ -18,19 +18,26 @@
 \newcommand{\submissiondate}{[Submission Date]}
 
 \usepackage{babel}
-\usepackage{fontspec}
-% Times and Helvetica equivalents supplied with TeX Live.
-\setmainfont{texgyretermes}[
-  Extension = .otf,
-  UprightFont = *-regular, BoldFont = *-bold,
-  ItalicFont = *-italic, BoldItalicFont = *-bolditalic,
-  Ligatures = TeX
-]
-\setsansfont{texgyreheros}[
-  Extension = .otf,
-  UprightFont = *-regular, BoldFont = *-bold,
-  ItalicFont = *-italic, BoldItalicFont = *-bolditalic
-]
+\usepackage{iftex}
+% Use the same TeX Gyre families with each engine's font format.
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{tgtermes,tgheros}
+  \renewcommand{\ttdefault}{lmtt}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[
+    Extension = .otf,
+    UprightFont = *-regular, BoldFont = *-bold,
+    ItalicFont = *-italic, BoldItalicFont = *-bolditalic,
+    Ligatures = TeX
+  ]
+  \setsansfont{texgyreheros}[
+    Extension = .otf,
+    UprightFont = *-regular, BoldFont = *-bold,
+    ItalicFont = *-italic, BoldItalicFont = *-bolditalic
+  ]
+\fi
 \usepackage{graphicx,xcolor}
 \graphicspath{{Figures/}}
 \usepackage[top=80pt,bottom=60pt,left=78pt,right=78pt]{geometry}
@@ -56,6 +63,14 @@
 \titleformat{\chapter}{\normalfont\LARGE\bfseries}{\thechapter.}{1em}{}
 \titlespacing{\chapter}{0pt}{40pt}{2\baselineskip}
 
+% The local Tectonic preview can use cached APA entries without Biber.
+% TeX Live and Overleaf always build the bibliography from references.bib.
+\ifdefined\TectonicCodaTokens
+  \InputIfFileExists{editor-preview.tex}{}{}
+\fi
+\ifdefined\EditorPreviewReferences
+  \newcommand{\printbibliography}[1][]{\EditorPreviewReferences}
+\else
 % APA 7 with the template's links from references to citing pages.
 \usepackage[backend=biber,style=apa,sortcites=true,backref=true,
             backrefstyle=none]{biblatex}
@@ -81,6 +96,7 @@
 \DeclareFieldFormat[inbook]{pages}{%
   \iffieldundef{eid}{}{Article~\thefield{eid}\addcomma\space}%
   \mkpageprefix[bookpagination]{#1}}
+\fi
 \usepackage{xurl}
 \usepackage[unicode,bookmarksnumbered=true]{hyperref}
 % Darker shades of the template's blue, green and red for legible print.

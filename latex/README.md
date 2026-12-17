@@ -10,11 +10,13 @@ Use `\textcite{peng2023}` for a narrative citation or `\parencite{peng2023}` for
 
 ## Overleaf
 
-Upload `latex_project.zip` as a new project. Choose **XeLaTeX** and set **final_report.tex** as the main document. Recompile. The project uses Biber and the TeX Gyre Termes and Heros fonts. It needs no shell escape.
+Upload `latex_project.zip` as a new project and set **final_report.tex** as the main document. You can use **pdfLaTeX** or **XeLaTeX**. The supplied PDF was typeset with XeLaTeX. The project selects TeX Gyre Termes and Heros in the appropriate font format for each compiler.
+
+If an earlier upload reports that `fontspec` requires XeTeX or LuaTeX, select **XeLaTeX** under the project's compiler settings and recompile. You can also replace the old `final_report.tex` with the updated source to continue using pdfLaTeX. Keep any personal details you have already filled in. If the error persists after switching, choose **Recompile from scratch**.
 
 ## Local build
 
-Use a TeX Live installation with XeLaTeX, latexmk, Biber, biblatex-apa, and the TeX Gyre fonts. Run this command from the directory containing `final_report.tex`.
+Use TeX Live with latexmk, Biber, biblatex-apa, Latin Modern, and TeX Gyre fonts. From the folder containing `final_report.tex`, run the following command for XeLaTeX. For pdfLaTeX, substitute `-pdf` for `-xelatex`.
 
 ```sh
 latexmk -xelatex -interaction=nonstopmode -halt-on-error final_report.tex
@@ -30,6 +32,8 @@ xelatex final_report.tex
 ```
 
 The output is `final_report.pdf`. This edition used TeX Live 2026 and Biber 2.24. Recheck page breaks, references, and the title page after editing.
+
+The local desktop editor can use an optional `editor-preview.tex` snapshot when Tectonic has no Biber executable. That cache is local to the editor. Overleaf and TeX Live read `references.bib` directly through Biber. Use either of those builds to check bibliography edits.
 
 ## Template credit
 
