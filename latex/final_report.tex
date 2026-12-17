@@ -1,76 +1,102 @@
 % !TeX program = xelatex
 % !BIB program = biber
-% Compile with latexmk -xelatex final_report.tex
-\documentclass[12pt,a4paper]{article}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% BIT lab report template adapted from STIMA by Charlie Li.
+% https://github.com/CharlieLeee/BIT-Report-LaTeX
+% See TEMPLATE-LICENSE. Cover graphics are from the English template.
+% This adaptation uses XeLaTeX, Biber, and APA 7 author–date citations.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[12pt,american,openany,a4paper]{book}
 
-% Replace the bracketed information before submission.
+% Fill in the six bracketed fields before submission.
+\newcommand{\coursename}{Engineering Management}
 \newcommand{\studentname}{[Student Name]}
-\newcommand{\studentid}{[Student ID]}
-\newcommand{\affiliation}{[Department, University]}
-\newcommand{\coursenumber}{[Course Number]}
-\newcommand{\instructor}{[Instructor Name]}
+\newcommand{\studentid}{[Student Number]}
+\newcommand{\studentclass}{[Class]}
+\newcommand{\department}{[Department]}
+\newcommand{\studentemail}{[Email Address]}
 \newcommand{\submissiondate}{[Submission Date]}
 
-\usepackage[american]{babel}
+\usepackage{babel}
 \usepackage{fontspec}
+% Times and Helvetica equivalents supplied with TeX Live.
 \setmainfont{texgyretermes}[
   Extension = .otf,
   UprightFont = *-regular, BoldFont = *-bold,
   ItalicFont = *-italic, BoldItalicFont = *-bolditalic,
   Ligatures = TeX
 ]
-\usepackage[margin=1in,headheight=16pt,headsep=20pt]{geometry}
-\usepackage{setspace,fancyhdr,titlesec,needspace}
-\usepackage{booktabs,tabularx,array,ragged2e,caption}
+\setsansfont{texgyreheros}[
+  Extension = .otf,
+  UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic
+]
+\usepackage{graphicx,xcolor}
+\graphicspath{{Figures/}}
+\usepackage[top=80pt,bottom=60pt,left=78pt,right=78pt]{geometry}
+\usepackage{indentfirst,fancyhdr,titlesec,setspace}
+\usepackage{booktabs,tabularx,array,caption}
 \usepackage{csquotes,etoolbox}
-\usepackage[backend=biber,style=apa,sortcites=true]{biblatex}
+
+% BIT chapter, paragraph, and page styles.
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\parskip}{\smallskipamount}
+\setlength{\parindent}{12pt}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\let\cleardoublepage\clearpage
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}}
+\titleformat{\chapter}{\normalfont\LARGE\bfseries}{\thechapter.}{1em}{}
+\titlespacing{\chapter}{0pt}{40pt}{2\baselineskip}
+
+% APA 7 with the template's links from references to citing pages.
+\usepackage[backend=biber,style=apa,sortcites=true,backref=true,
+            backrefstyle=none]{biblatex}
 \DeclareLanguageMapping{american}{american-apa}
 \addbibresource{references.bib}
-% These papers appeared in named proceedings with a publisher and page range.
+\setlength{\bibhang}{.5in}
+\setlength{\bibitemsep}{6pt}
+\appto{\bibsetup}{\raggedright\interlinepenalty=10000\relax}
+\renewcommand*{\finentrypunct}{}
+\renewbibmacro*{pageref}{%
+  \iflistundef{pageref}{}{%
+    \ifboolexpr{ test {\iffieldundef{url}} and test {\iffieldundef{doi}} }
+      {\setunit{\addperiod\space}}{\setunit{\addspace}}%
+    \printtext{\footnotesize\mbox{\mkbibbrackets{%
+      \ifnumgreater{\value{pageref}}{1}{Cited on pages}{Cited on page}%
+      \nobreakspace\printlist[pageref][-\value{listtotal}]{pageref}}}}}}
+% Named proceedings give publisher and page range.
 \DeclareSourcemap{
   \maps[datatype=bibtex]{
     \map{\step[typesource=inproceedings,typetarget=inbook]}
   }
 }
-% Keep ACM article numbers alongside the page range within each paper.
 \DeclareFieldFormat[inbook]{pages}{%
   \iffieldundef{eid}{}{Article~\thefield{eid}\addcomma\space}%
   \mkpageprefix[bookpagination]{#1}}
 \usepackage{xurl}
-\usepackage{xcolor}
-\definecolor{linkink}{HTML}{183E59}
-\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,
-            urlcolor=linkink,bookmarksnumbered=true]{hyperref}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+% Darker shades of the template's blue, green and red for legible print.
 \hypersetup{
+  colorlinks=true,linkcolor=blue!65!black,citecolor=green!35!black,
+  urlcolor=red!60!black,
   pdftitle={Managing Generative AI Adoption in Software Engineering: Effects on Developer Productivity, Code Quality, and Project Performance},
   pdfsubject={Engineering Management Final Research Report},
   pdfkeywords={generative AI, software engineering, developer productivity, code quality, software delivery}
 }
+% \hypersetup{hidelinks} % Uncomment for black links.
 \urlstyle{same}
 
-% Student paper layout with numbered headings.
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[R]{\thepage}
-\renewcommand{\headrulewidth}{0pt}
-\titleformat{\section}{\normalfont\normalsize\bfseries\centering}{\thesection}{.65em}{}
-\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{.65em}{}
-\titlespacing{\section}{0pt}{10pt}{3pt}
-\titlespacing{\subsection}{0pt}{8pt}{2pt}
-\setlength{\parindent}{.5in}
-\renewcommand{\floatpagefraction}{.78}
-\setlength{\parskip}{0pt}
-\setlength{\bibhang}{.5in}
-\setlength{\bibitemsep}{0pt}
-\setlength{\emergencystretch}{1.5em}
-\clubpenalty=10000
-\widowpenalty=10000
-\raggedbottom
-
-% Number, italic title, editable cells and optional note stay together.
+% Automatic chapter-based numbering, captions above, and notes below.
 \captionsetup[table]{position=above,labelfont=bf,textfont=it,
-  labelsep=newline,justification=raggedright,singlelinecheck=false,
-  font={normalsize,stretch=1.35},skip=7pt}
+  labelsep=newline,justification=centering,skip=7pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
@@ -83,31 +109,45 @@
 }{\end{table}}
 
 \begin{document}
-\doublespacing
-\raggedright
-\setlength{\parindent}{.5in}
-\pdfbookmark[1]{Title Page}{front}
-\begin{center}
-  \vspace*{2.1cm}
-  {\fontsize{16}{20}\selectfont\bfseries
-    Managing Generative AI Adoption in Software Engineering\par}
-  \vspace{5pt}
-  {\large\bfseries
-    Effects on Developer Productivity, Code Quality,\\
-    and Project Performance\par}
-  \vspace{1.1cm}
-  \studentname\par
-  \studentid\par
-  \affiliation\par
-  \coursenumber\quad Engineering Management\par
-  Final Research Report\par
-  \instructor\par
-  \submissiondate\par
-\end{center}
-\clearpage
-\pdfbookmark[1]{Abstract}{abstract}
-\section*{Abstract}
-\noindent
+\frontmatter
+\begin{titlepage}
+  \thispagestyle{empty}
+  \pdfbookmark[0]{Title Page}{front}
+  \centering
+  \setlength{\parskip}{0pt}
+  \vspace*{0.35cm}
+  \textsc{\coursename}\par
+  \vspace{2.1cm}
+  \rule{\linewidth}{2mm}\par
+  \vspace{0.8cm}
+  {\LARGE\scshape
+    Managing Generative AI Adoption\\
+    in Software Engineering:\\
+    Effects on Developer Productivity,\\
+    Code Quality, and Project Performance\par}
+  \vspace{0.55cm}
+  \rule{\linewidth}{0.6mm}\par
+  \vspace{2.85cm}
+  \hspace*{2cm}%
+  \begin{tabular}{l p{5cm}}
+    \textbf{Name}        & \studentname            \\[10pt]
+    \textbf{Student No.} & \texttt{\studentid}     \\[10pt]
+    \textbf{Class}       & \texttt{\studentclass}  \\[10pt]
+    \textbf{Department}  & \department             \\[10pt]
+    \textbf{Email}       & \texttt{\studentemail}  \\[10pt]
+    \textbf{Date}        & \submissiondate
+  \end{tabular}\par
+  \vfill
+  \begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[width=4.5cm]{bit_logo.pdf}\par
+    \includegraphics[width=4.5cm]{logo_slogan.pdf}\par
+  \end{minipage}\par
+  \vspace*{0.5cm}
+\end{titlepage}
+
+\chapter*{\makebox[\linewidth]{Abstract}}
+\addcontentsline{toc}{chapter}{Abstract}
 A coding assistant can shorten a programming task while leaving a team with more work to
 review. This report examines how engineering managers can evaluate generative artificial
 intelligence (AI) coding assistants while protecting code quality and delivery performance. A
@@ -123,10 +163,16 @@ access, tracking outcomes, and deciding whether to expand or withdraw access. Ma
 expand only where a local comparison shows sustained benefits within agreed quality, learning,
 and stability limits. The proposed process requires empirical validation.
 
-\textit{Keywords:} generative AI, software engineering, developer productivity, code quality,
-software delivery
+\vspace{0.5cm}
+{\raggedright\noindent\textbf{Keywords:} generative AI, software engineering, developer productivity, code quality, \mbox{software delivery}\par}
 
-\clearpage \section{Introduction}
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+{\hypersetup{linkcolor=black}\tableofcontents}
+
+\mainmatter
+
+\chapter{Introduction}
 
 An engineering manager must decide whether to extend access to an AI coding assistant after a
 pilot. Suppose developers say they finish changes sooner, but reviewers spend longer checking
@@ -156,9 +202,9 @@ pilot an assistant, what to measure, and when the evidence warrants a wider roll
 central criterion is whether a team can deliver comparable work more efficiently while keeping
 the consequences of failure within acceptable limits.
 
-\clearpage \section{Literature Review}
+\chapter{Literature Review}
 
-\subsection{What Counts as Productivity}
+\section{What Counts as Productivity}
 
 The SPACE framework distinguishes satisfaction and well-being, performance, activity,
 communication and collaboration, and efficiency and flow \parencite{forsgren2021}. The
@@ -180,7 +226,8 @@ beyond the developer’s editor. They also expose a limitation of counting pull 
 can split a change into smaller requests, increase its count, and still release the feature on
 the same date.
 
-\subsection{Why Use Varies Across Tasks}
+\newpage
+\section{Why Use Varies Across Tasks}
 
 \textcite{barke2023} observed programmers using assistants both to implement a known solution
 and to explore unfamiliar possibilities. The two activities demand different judgments. When a
@@ -201,16 +248,16 @@ attract frequent use without improving the reliability of releases. Conversely, 
 interface could conceal a useful capability. An evaluation needs evidence about both uptake
 and the consequences of use to distinguish these explanations.
 
-\subsection{The Management Problem}
+\section{The Management Problem}
 
 Few studies in this review follow the same change from initial implementation through review
 and deployment to its later maintenance. Consequently, evidence about one stage cannot settle
 whether the organization gains overall. The management problem is to connect observations
 across those stages while keeping the comparison fair when the mix of work changes.
 
-\section{Method}
+\chapter{Method}
 
-\subsection{Search and Selection}
+\section{Search and Selection}
 
 We conducted a structured narrative review of English-language evidence from January 2021
 through December 16, 2026. The search on December 16 used arXiv and AI-assisted web searches
@@ -254,7 +301,7 @@ or a group of summaries, so these counts cannot reconstruct a flow of unique rec
 example, the review retained a methodological update from \textcite{becker2026} as context
 while excluding its follow-up estimates because of selection and timing problems.
 
-\subsection{Appraisal and Synthesis}
+\section{Appraisal and Synthesis}
 
 For each core source, we recorded design, population, tool, outcomes, results, and
 limitations. We distinguished randomized comparisons, quasi-experimental and observational
@@ -296,9 +343,9 @@ We gave randomized comparisons the most weight for questions about the effect of
 questions about coordination over time, we relied on project records and considered
 alternative explanations for the observed patterns.
 
-\clearpage \section{Results}
+\chapter{Results}
 
-\subsection{Time and Completed Work}
+\section{Time and Completed Work}
 
 Table~\ref{tab:effects} compares six experimental studies of time or output with three
 analyses of open-source projects. Section~\ref{sec:learning} covers the seventh study, which
@@ -306,6 +353,7 @@ examined workplace perceptions. For time measures, a decrease favors assistance.
 in a count means more recorded activity, whose value depends on what the count represents.
 
 \begin{researchtable}{Time and Output in Nine Studies of AI Assistance}{effects}
+\renewcommand{\arraystretch}{1.16}
 \begin{tabularx}{\linewidth}{@{}L{.25\linewidth} L{.305\linewidth} Y@{}}
   \toprule
   \textbf{Study} & \textbf{Comparison or setting} & \textbf{Reported result} \\
@@ -313,36 +361,35 @@ in a count means more recorded activity, whose value depends on what the count r
   \textcite{peng2023}
     & 95 freelancers assigned a web server task
     & 55.8\% less time among finishers \\
-  \addlinespace[3pt]
+  \addlinespace[1.5pt]
   \textcite{paradis2025}
     & 96 Google engineers given one task
     & About 21\% less time after adjustment, with wide uncertainty \\
-  \addlinespace[3pt]
+  \addlinespace[1.5pt]
   \textcite{vaithilingam2022}
     & 24 participants using both tools
     & No significant difference in time or success \\
-  \addlinespace[3pt]
+  \addlinespace[1.5pt]
   \textcite{becker2025}
     & 16 maintainers working on 246 issues
     & 19\% more time with AI permitted \\
-  \addlinespace[3pt]
+  \addlinespace[1.5pt]
   \textcite{shen2026}
     & 52 developers learning a library
     & No significant time saving \\
-  \addlinespace[3pt]
+  \addlinespace[1.5pt]
   \textcite{cui2026}
     & 4,867 developers at three firms
     & 26.08\% more completed tasks measured by pull requests \\
-  \addlinespace[3pt]
-  \addlinespace[3pt]
+  \addlinespace[4pt]
   \textcite{song2024}
     & Open-source projects using Copilot
     & 5.9\% more contributions and 8\% more coordination time \\
-  \addlinespace[3pt]
+  \addlinespace[1.5pt]
   \textcite{yeverechyahu2024}
     & Python and R package ecosystems
     & 28\% to 40\% more contributions across specifications \\
-  \addlinespace[3pt]
+  \addlinespace[1.5pt]
   \textcite{he2026}
     & 806 adopting repositories and matched controls
     & Three to five times as many lines added in the first month \\
@@ -372,7 +419,7 @@ of 10.3 percentage points. Less experienced developers adopted the assistant mor
 showed larger estimated gains. The variation between firms limits the precision of any
 forecast for a new team.
 
-\subsection{Perceived Performance and Learning} \label{sec:learning}
+\section{Perceived Performance and Learning} \label{sec:learning}
 
 \textcite{becker2025} randomized permission to use AI across 246 tasks undertaken by 16
 experienced maintainers. Participants forecast a 24\% reduction in time. After the study, they
@@ -394,7 +441,7 @@ comprehension, code reading, and debugging. It does not establish how much parti
 retained months later or whether junior employees suffer greater losses than senior
 colleagues.
 
-\subsection{Coordination and Maintainability}
+\section{Coordination and Maintainability}
 
 \textcite{yeverechyahu2024} compared open-source ecosystems with different access to Copilot.
 Incremental contributions increased more than contributions adding new functionality. The
@@ -416,7 +463,7 @@ warnings and 41\% in code complexity. Configuration files imperfectly capture us
 larger codebase can contain more warnings even if warning density stays constant. Both the
 amount of code to maintain and its quality per unit deserve attention.
 
-\subsection{Security and Review}
+\section{Security and Review}
 
 \textcite{pearce2022} examined 1,689 programs generated in 89 scenarios chosen for security
 relevance. Roughly 40\% were vulnerable. This experiment exposed risks under deliberately
@@ -442,7 +489,7 @@ duplicates, and unwanted features also appeared among reasons for nonintegration
 engagement and merging. Reviewers may preferentially engage with promising changes, so the
 association alone cannot establish what would happen if managers required more comments.
 
-\subsection{Delivery Performance}
+\section{Delivery Performance}
 
 In the 2024 DORA analysis, a 25\% increase in AI adoption was associated with estimated
 reductions of 1.5\% in delivery throughput and 7.2\% in stability. Respondents nevertheless
@@ -455,9 +502,9 @@ measurement, and organizational practices could contribute to the changed direct
 results cannot isolate the effect of a newer model or show that a particular team recovered
 throughput after a year of use.
 
-\section{Discussion}
+\chapter{Discussion}
 
-\subsection{When Faster Coding Helps a Team}
+\section{When Faster Coding Helps a Team}
 
 The experimental findings suggest a way to reconcile the different time estimates. The
 standalone task came with a defined target. The maintainers worked in familiar projects where
@@ -478,7 +525,8 @@ useful evaluation therefore measures elapsed time alongside total labor. Shorter
 hours of effort, and more completed work are distinct benefits that a manager should value
 explicitly.
 
-\subsection{Experience and Responsibility}
+\newpage
+\section{Experience and Responsibility}
 
 The larger output gains among less experienced developers in the field experiments raise an
 important question for onboarding. A new employee may finish more assigned work while getting
@@ -492,7 +540,7 @@ performance falls, the team should examine how developers seek help. Asking for 
 explanation, evaluating an alternative, and delegating an entire task place different demands
 on the learner.
 
-\subsection{Limits of the Review}
+\section{Limits of the Review}
 
 The review relied on web discovery and direct arXiv searches. It lacked independent screening,
 complete search exports, and searches through native bibliographic database interfaces.
@@ -508,13 +556,13 @@ concurrent use of several agents complicates time measurement, and developers un
 work without assistance may decline participation \parencite{becker2026}. Both problems affect
 the interpretation of future trials.
 
-\section{Proposed GATE Framework}
+\chapter{Proposed GATE Framework}
 
 We propose GATE as a management procedure for deciding whether to continue a rollout. Its four
 stages connect readiness, assignment, tracking, and expansion decisions. The procedure has yet
 to be validated. Each organization should set thresholds before examining results.
 
-\subsection{Gauge Readiness}
+\section{Gauge Readiness}
 
 Start with one activity and a constraint the team wants to relieve. For example, a team might
 want to reduce the time spent preparing regression tests without weakening their ability to
@@ -528,7 +576,7 @@ and small batches among the organizational conditions that support adoption
 checks run reliably, and someone can suspend access if necessary. Resolve gaps that would
 prevent the team from detecting a harmful change before starting the pilot.
 
-\subsection{Assign Through a Controlled Rollout}
+\section{Assign Through a Controlled Rollout}
 
 Record baseline outcomes over at least one delivery cycle. Where feasible, randomly assign
 comparable teams to immediate or delayed access. Keep the same acceptance criteria in both
@@ -545,7 +593,8 @@ including people who seldom use the assistant. This answers the policy question 
 access. A comparison of frequent users with nonusers may instead reflect motivation or
 differences in the work they select.
 
-\subsection{Track Balanced Indicators}
+\newpage
+\section{Track Balanced Indicators}
 
 Choose one primary outcome before launch. In the testing example, use combined author and
 reviewer hours per accepted test change. Include effort on rejected attempts in the numerator.
@@ -583,7 +632,7 @@ Report uncertainty at the level of assignment. A quiet period with few deploymen
 little assurance about stability. A quarter may reveal whether early gains persist. Extend
 observation if releases are infrequent or risks are substantial.
 
-\subsection{Expand or Retract by Decision Rules}
+\section{Expand or Retract by Decision Rules}
 
 \textit{Expand.} Extend access to comparable work when the primary outcome improves by a
 practically meaningful amount across review periods and the evidence supports compliance with
@@ -603,7 +652,7 @@ In the regression test pilot, suppose total effort falls but reviewers find that
 repeatedly miss a known fault. The team should pause if this breaches its agreed detection
 requirement.
 
-\section{Conclusion}
+\chapter{Conclusion}
 
 Engineering managers should evaluate coding assistants on the work a team can deliver and
 maintain. A shorter programming task can be valuable, but the decision to expand depends on
@@ -616,10 +665,42 @@ teams using the procedure with teams following their usual rollout process and f
 changes through later maintenance. That design would help establish whether the additional
 evaluation effort improves decisions enough to justify its cost.
 
-\clearpage
-\pdfbookmark[1]{References}{sources}
-\begingroup
-  \appto{\bibsetup}{\interlinepenalty=10000\relax}
-  \printbibliography[title={References}]
-\endgroup
+\backmatter
+\printbibliography[heading=bibintoc,title={References}]
+
+% The template's optional CC notice is omitted. The template's own
+% license and author credit are included with the source files.
+\chapter*{Appendix}
+\addcontentsline{toc}{chapter}{Appendix}
+\section*{Literature Search Strategy}
+
+The review team recorded the following seven searches on December 16, 2026.
+The date range for the core studies ran from January 2021 through the search date.
+The quoted phrases and Boolean operators below reproduce the search log.
+
+\begin{enumerate}
+  \raggedright
+  \setlength{\itemsep}{8pt}
+  \item \texttt{"GitHub Copilot" AND (productivity OR "randomized controlled trial")}
+  \item \texttt{"AI coding assistant" AND (productivity OR "code quality" OR security)}
+  \item \texttt{"LLM" AND "software engineering" AND adoption}
+  \item \texttt{"Cursor" AND "difference-in-differences"}
+  \item \texttt{"agentic pull requests" AND MSR 2026}
+  \item \texttt{"DORA" AND "AI adoption" AND (throughput OR stability)}
+  \item \texttt{"2026" AND "AI coding" AND (trial OR study)}
+\end{enumerate}
+
+\section*{Coverage and Screening}
+
+The team searched arXiv directly and used a general web search to locate publisher
+records, conference papers, and industry reports. It also checked reference lists
+for additional studies. The team did not search the native interfaces of Scopus,
+Web of Science, IEEE Xplore, or the ACM Digital Library.
+
+Table~\ref{tab:selection} gives the selection criteria.
+One team screened the records without an independent second reviewer.
+The search log did not retain every hit, so the number of records retrieved
+and the proportion excluded at each step cannot be reconstructed.
+Table~\ref{tab:profile} describes the 18 core sources selected for the review.
+
 \end{document}

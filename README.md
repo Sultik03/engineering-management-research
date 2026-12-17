@@ -10,9 +10,12 @@ The report compares 18 empirical sources and 10 supporting works. It proposes GA
 
 ## Read and edit the report
 
-- [LaTeX PDF](latex/final_report.pdf) · 19 A4 pages
+- [BIT report PDF](latex/final_report.pdf) · 20 A4 pages
+- [Download the complete LaTeX project for Overleaf](https://github.com/Sultik03/engineering-management-research/raw/refs/heads/main/latex_project.zip)
 - [LaTeX manuscript](latex/final_report.tex) and [bibliography](latex/references.bib)
 - [Build instructions for XeLaTeX and Biber](latex/README.md)
 - [Editable Word version](final_report.docx) and [its PDF export](final_report.pdf) · 21 A4 pages
 
-Both editions use the same research question, findings, and four tables. Complete the title-page fields before submitting. Changes made to one edition need to be applied separately to the other.
+The LaTeX edition uses the Beijing Institute of Technology report template. It includes a linked contents page, APA 7 citations, and an appendix with the seven search strings. Fill in the six cover fields near the top of `latex/final_report.tex` before submission.
+
+The Word edition keeps its original layout. Both editions use the same research question, findings, and four tables. Edits to one edition need to be applied separately to the other.
